@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="google" content="notranslate" />
 <title>Чат школы — Glass & Pixel</title>
 <style>
 :root {
@@ -82,6 +83,11 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+#app-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 .hidden { display: none !important; }
 .auth { max-width: 470px; width: 100%; margin: auto; padding: 28px 20px; }
@@ -315,14 +321,18 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .toast-title { font-size: 12px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
 .toast.urgent .toast-title { color: #fca5a5; }
 .toast-body { font-size: 13px; line-height: 1.35; }
+.broadcast-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
 .broadcast-card { border-color: var(--accent); background: rgba(251, 191, 36, 0.08); }
 .broadcast-card.urgent { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .swatch { width: 32px; height: 32px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
 .swatch.active { border-color: #fff; transform: scale(1.08); }
-@media (max-width: 820px) {
-  .orders-grid, .group-form-row { grid-template-columns: 1fr; }
-}
 </style>
 </head>
 <body data-theme="glass">
@@ -330,7 +340,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 <div id="toast-stack" class="toast-stack"></div>
 
 <!-- МОДАЛКА: ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ -->
-<div id="legal-modal" class="overlay hidden">
+<div id="legal-modal" class="overlay hidden" role="dialog" aria-modal="true">
   <div class="card" style="max-width: 480px; width: 100%;">
     <h3>Пользовательское соглашение</h3>
     <div class="legal-scroll">
@@ -349,7 +359,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 </div>
 
 <!-- МОДАЛКА: РАССЫЛКА -->
-<div id="broadcast-modal" class="overlay hidden">
+<div id="broadcast-modal" class="overlay hidden" role="dialog" aria-modal="true">
   <div class="card" style="max-width: 440px; width: 100%;">
     <h3 style="margin-bottom: 6px;">Рассылка всем участникам</h3>
     <p class="sub" style="margin-bottom: 10px;">Появится сверху при входе и в ленте объявлений.</p>
@@ -384,7 +394,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 </div>
 
 <!-- МОДАЛКА: УСТАНОВКА КОДА ВХОДА -->
-<div id="setup-code-modal" class="overlay hidden">
+<div id="setup-code-modal" class="overlay hidden" role="dialog" aria-modal="true">
   <div class="card" style="max-width: 390px; width: 100%;">
     <h3 style="margin-bottom: 6px;">Придумайте код входа</h3>
     <p class="sub" style="margin-bottom: 10px;">Этот личный код нужен для входа в приложение на этом устройстве. Если забудете код — придётся сбросить аккаунт.</p>
@@ -398,13 +408,16 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
         <input id="setup-code-2" type="password" minlength="4" required placeholder="Ещё раз" />
       </div>
       <div id="setup-code-err" class="err hidden"></div>
-      <button class="btn" type="submit" style="width: 100%;">Сохранить код и войти</button>
+      <div style="display: flex; gap: 8px;">
+        <button id="setup-code-cancel-btn" class="btn alt" type="button" style="flex: 0 0 auto;">Отмена</button>
+        <button class="btn" type="submit" style="flex: 1;">Сохранить код и войти</button>
+      </div>
     </form>
   </div>
 </div>
 
 <!-- ЭКРАН БЛОКИРОВКИ ПО КОДУ -->
-<div id="lock-screen" class="overlay hidden">
+<div id="lock-screen" class="overlay hidden" role="dialog" aria-modal="true">
   <div class="card" style="max-width: 370px; width: 100%;">
     <h3 style="margin-bottom: 6px;">Вход в приложение</h3>
     <p id="lock-sub" class="sub" style="margin-bottom: 10px;">Введите ваш личный код входа.</p>
@@ -417,7 +430,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
       <button id="unlock-btn" class="btn" type="submit" style="width: 100%;">Войти в приложение</button>
     </form>
     <div style="display: flex; gap: 8px; margin-top: 10px;">
-      <button id="forgot-code-btn" class="btn bad sm" type="button" style="width: 100%;">Забыл код (сбросить аккаунт)</button>
+      <button id="forgot-code-btn" class="btn bad sm" type="button" style="width: 100%;">Забыл код (выход на экран входа)</button>
     </div>
   </div>
 </div>
@@ -461,8 +474,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
       </div>
 
       <div id="code-block" class="field hidden">
-        <label id="code-label" class="lbl" for="roleCode">Код доступа</label>
-        <input id="roleCode" type="password" autocomplete="off" placeholder="Необязательно для теста" />
+        <label id="code-label" class="lbl" for="roleCode">Код доступа (тестовый)</label>
+        <input id="roleCode" type="password" autocomplete="off" placeholder="Оставьте пустым для теста или введите код роли" />
       </div>
 
       <label class="agree-row">
@@ -477,7 +490,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   </section>
 
   <!-- ОСНОВНОЙ ЭКРАН ПРИЛОЖЕНИЯ -->
-  <section id="app-screen" class="hidden" style="display: flex; flex-direction: column; flex: 1;">
+  <section id="app-screen" class="hidden">
     <div class="topbar">
       <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
         <strong>Чат школы</strong>
@@ -503,9 +516,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     </nav>
 
     <div class="pane">
-      <div id="broadcasts-strip" class="hidden" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      <div id="broadcasts-wrap" class="hidden" style="display: flex; flex-direction: column; gap: 6px;">
+        <div class="broadcast-head">
+          <span style="font-size: 12px; color: var(--muted);">Объявления</span>
+          <button id="clear-broadcasts-btn" class="btn alt sm hidden" type="button">Очистить объявления</button>
+        </div>
+        <div id="broadcasts-strip" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      </div>
 
-      <!-- Вкладка Чат школы -->
       <div id="pane-school">
         <div class="toolbar">
           <input id="school-search" placeholder="Поиск по чату школы..." style="max-width: 280px;" />
@@ -519,36 +537,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
         </form>
       </div>
 
-      <!-- Вкладка Группы -->
       <div id="pane-groups" class="hidden">
-        <div class="card">
-          <h3>Группы</h3>
-          <p class="sub" style="margin: 6px 0 0;">Раздел групп готов к работе.</p>
-        </div>
+        <div class="card"><h3>Группы</h3><p class="sub" style="margin: 6px 0 0;">Раздел групп готов к работе.</p></div>
       </div>
-
-      <!-- Вкладка Заказы -->
       <div id="pane-orders" class="hidden">
-        <div class="card">
-          <h3>Заказы</h3>
-          <p class="sub" style="margin: 6px 0 0;">Оплата напрямую: наличные или перевод без комиссий.</p>
-        </div>
+        <div class="card"><h3>Заказы</h3><p class="sub" style="margin: 6px 0 0;">Оплата напрямую: наличные или перевод без комиссий.</p></div>
       </div>
-
-      <!-- Вкладка Чат заказов -->
       <div id="pane-chats" class="hidden">
-        <div class="card">
-          <h3>Чат заказов</h3>
-          <p class="sub" style="margin: 6px 0 0;">Активных чатов пока нет.</p>
-        </div>
-      </div>
-
-      <!-- Вкладка Настройки -->
-      <div id="pane-settings" class="hidden">
-        <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
-          <h3>Настройки темы и устройства</h3>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button id="theme-glass-btn" class="btn sm" type="button">Тема Glass</button>
-            <button id="theme-pixel-btn" class="btn alt sm" type="button">Тема Pixel</button>
-          </div>
-          <div class="swa
+        <div class="card"><h3>Чат заказов</h3><p class="sub" style="margin: 6px 0 0
